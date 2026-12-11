@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0284c7">
+    <title>منظومة الجداول الدراسية | قسم هندسة تقنيات الأمن السيبراني - جامعة أوروك</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- خلفية ضوئية مريحة للعين -->
+    <div class="soft-grid"></div>
+    <div class="aura-light aura-one"></div>
+    <div class="aura-light aura-two"></div>
+
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+        <div class="brand-box" onclick="app.navigate('home')">
+            <!-- شعار الجامعة والأكاديمية -->
+            <div class="logo-mark" title="البوابة الأكاديمية - جامعة أوروك">
+                <i data-lucide="graduation-cap"></i>
+            </div>
+            <div class="brand-titles">
+                <h1>منصة الجداول الدراسية</h1>
+                <span>قسم هندسة تقنيات الأمن السيبراني • جامعة أوروك</span>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <button class="tool-btn" id="notifBellBtn" onclick="app.openNotificationsSheet()" title="الإشعارات والتحديثات" aria-label="الإشعارات والتحديثات">
+                <i data-lucide="bell" id="notifBellIcon"></i>
+                <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+            </button>
+            <button class="tool-btn" id="soundBtn" onclick="app.toggleSound()" title="الصوت">
+                <i data-lucide="volume-2" id="soundIcon"></i>
+            </button>
+            <button class="tool-btn" id="themeBtn" onclick="app.toggleTheme()" title="الوضع الليلي والنهاري">
+                <i data-lucide="moon" id="themeIcon"></i>
+            </button>
+           
+            <button class="admin-pill-btn hidden-admin-trigger" id="adminTriggerBtn" onclick="app.openAdminModal()" title="دخول الإدارة">
+                <i data-lucide="briefcase"></i>
+                <span>الإدارة</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="page-wrapper">
+
+        <!-- [1] الواجهة الرئيسية -->
+        <section id="view-home" class="view-section active">
+            <div class="welcome-header">
+                <div class="energy-badge">
+                    <i data-lucide="award"></i>
+                    <span>قسم هندسة تقنيات الأمن السيبراني • جامعة أوروك</span>
+                </div>
+                <h2>اعرف جدولك الدراسي بلمسة واحدة</h2>
+                <p>حدد المرحلة والشعبة والفرع واليوم لعرض محاضراتك</p>
+            </div>
+
+            <!-- محدد المرحلة والشعبة والفرع للطالب بنافذة عصرية للهاتف + تثبيت بيانات الطالب الإجباري -->
+            <div class="student-context-card">
+                <div class="context-header-row">
+                    <div class="context-header" style="margin-bottom: 0;">
+                        <i data-lucide="university"></i>
+                        <span>تخصيص البيانات الدراسية للطالب</span>
+                    </div>
+                    <span class="pin-status-badge" id="pinStatusBadge" style="display: none;">
+                        <i data-lucide="lock"></i>
+                        <span>مثبّت</span>
+                    </span>
+                </div>
+
+                <!-- هيئة التثبيت الإجباري عند تثبيت بيانات الطالب -->
+                <div class="pinned-student-banner" id="pinnedStudentBanner" style="display: none;">
+                    <div class="pinned-info">
+                        <strong id="pinnedStudentNameDisplay"></strong>
+                        <span id="pinnedStudentContextDisplay"></span>
+                    </div>
+                    <button type="button" class="support-contact-btn" onclick="app.openTechSupportSheet()">
+                        <i data-lucide="headset"></i>
+                        <span>الدعم التقني</span>
+                    </button>
+                </div>
+
+                <div id="studentPinFormArea">
+                    <div class="select-box" style="margin-top: 12px; margin-bottom: 10px;">
+                        <label for="studentNameInput">اسم الطالب (إجباري للتثبيت)</label>
+                        <input type="text" id="studentNameInput" class="student-name-input" placeholder="اكتب اسم الطالب الثلاثي أو الثنائي..." maxlength="60">
+                    </div>
+
+                    <div class="context-grid">
+                        <div class="select-box">
+                            <label>المرحلة الدراسية</label>
+                            <button type="button" class="custom-picker-btn" onclick="app.openPickerSheet('stage')">
+                                <span id="studentStageLabel">كل المراحل</span>
+                                <i data-lucide="chevron-down"></i>
+                            </button>
+                        </div>
+                        <div class="select-box">
+                            <label>الشعبة</label>
+                            <button type="button" class="custom-picker-btn" onclick="app.openPickerSheet('section')">
+                                <span id="studentSectionLabel">كل الشعب</span>
+                                <i data-lucide="chevron-down"></i>
+                            </button>
+                        </div>
+                        <div class="select-box">
+                            <label>الفرع (صباحي / مسائي)</label>
+                            <button type="button" class="custom-picker-btn" onclick="app.openPickerSheet('shift')">
+                                <span id="studentShiftLabel">كل الأفرع</span>
+                                <i data-lucide="chevron-down"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pin-actions-row">
+                        <button type="button" class="pin-save-btn" onclick="app.pinStudentProfile()">
+                            <i data-lucide="pin"></i>
+                            <span>تثبيت بياناتي</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- البطاقات الثلاث الرئيسية -->
+            <div class="cards-grid-3">
+                <div class="nav-card card-sky spotlight" onclick="app.handleRipple(event); app.openCategory('theory')">
+                    <div class="card-top">
+                        <div class="icon-badge"><i data-lucide="book-open"></i></div>
+                        <span class="go-circle"><i data-lucide="arrow-up-left"></i></span>
+                    </div>
+                    <h3>جدول النظري</h3>
+                    <p>استعراض المحاضرات النظرية حسب اليوم، القاعات، وأساتذة المواد</p>
+                    <div class="card-foot" id="theorySummaryText">0 محاضرات</div>
+                </div>
+
+                <div class="nav-card card-mint spotlight" onclick="app.handleRipple(event); app.openCategory('lab')">
+                    <div class="card-top">
+                        <div class="icon-badge"><i data-lucide="flask-conical"></i></div>
+                        <span class="go-circle"><i data-lucide="arrow-up-left"></i></span>
+                    </div>
+                    <h3>جدول العملي</h3>
+                    <p>متابعة المختبرات العملية، أوقات المجاميع، ومواقع المختبرات</p>
+                    <div class="card-foot" id="labSummaryText">0 مختبرات</div>
+                </div>
+
+                <div class="nav-card card-indigo spotlight" onclick="app.handleRipple(event); app.openGeneral()">
+                    <div class="card-top">
+                        <div class="icon-badge"><i data-lucide="calendar-days"></i></div>
+                        <span class="go-circle"><i data-lucide="arrow-up-left"></i></span>
+                    </div>
+                    <h3>الجدول العام</h3>
+                    <p>صور الجداول المعتمدة والجدول اليومي الكامل للنظري والعملي معاً</p>
+                    <div class="card-foot" id="generalSummaryText">صور وجدول شامل</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [2] واجهة النظري والعملي مع تصفية أيام الأسبوع -->
+        <section id="view-category" class="view-section">
+            <div class="sub-header">
+                <button class="back-btn" onclick="app.navigate('home')">
+                    <i data-lucide="arrow-right"></i>
+                    <span>الرئيسية</span>
+                </button>
+                <div class="sub-titles">
+                    <h2 id="categoryViewTitle">جدول النظري</h2>
+                    <span id="categoryContextPill">المرحلة • الشعبة • الفرع</span>
+                </div>
+            </div>
+
+            <div class="days-strip" id="categoryDaysStrip"></div>
+
+            <div class="search-input-wrap">
+                <i data-lucide="search"></i>
+                <input type="text" id="categorySearchInput" placeholder="ابحث باسم المادة أو التدريسي..." oninput="app.renderCategorySubjects()">
+            </div>
+
+            <div id="categorySubjectsList" class="subjects-grid"></div>
+        </section>
+
+        <!-- [3] واجهة الجدول العام مع الصور وتصفية أيام الأسبوع -->
+        <section id="view-general" class="view-section">
+            <div class="sub-header">
+                <button class="back-btn" onclick="app.navigate('home')">
+                    <i data-lucide="arrow-right"></i>
+                    <span>الرئيسية</span>
+                </button>
+                <div class="sub-titles">
+                    <h2>الجدول العام</h2>
+                    <span id="generalContextPill">المرحلة • الشعبة • الفرع</span>
+                </div>
+            </div>
+
+            <div id="generalGalleryBox" class="gallery-section" style="display: none;">
+                <div class="block-title">
+                    <i data-lucide="image"></i>
+                    <h3>صور الجداول المعتمدة</h3>
+                </div>
+                <div id="generalGalleryGrid" class="gallery-grid"></div>
+            </div>
+
+            <div class="block-title">
+                <i data-lucide="clock"></i>
+                <h3>محاضرات اليوم المحدد</h3>
+            </div>
+
+            <div class="days-strip" id="generalDaysStrip"></div>
+
+            <div id="generalScheduleList" class="schedule-stack"></div>
+        </section>
+
+        <!-- [4] لوحة الإدارة -->
+        <section id="view-admin" class="view-section">
+            <div class="sub-header">
+                <button class="back-btn" onclick="app.logoutAdmin()">
+                    <i data-lucide="log-out"></i>
+                    <span>خروج</span>
+                </button>
+                <div class="sub-titles">
+                    <h2>لوحة الإدارة</h2>
+                    <span>إدارة المراحل، الشعب، الأفرع، الصور، والمحاضرات</span>
+                </div>
+            </div>
+
+            <!-- نشر إعلان معمم يظهر في وسط الشاشة للطلبة لمدة 5 ثوانٍ -->
+            <div class="admin-panel-box">
+                <div class="panel-head">
+                    <i data-lucide="megaphone"></i>
+                    <h3>نشر إعلان معمم للطلبة</h3>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label for="broadcastTitleInput">عنوان الإعلان</label>
+                        <input type="text" id="broadcastTitleInput" placeholder="مثال: تنويه مهم بخصوص جدول المحاضرات">
+                    </div>
+                    <div class="field-group">
+                        <label for="broadcastTargetStage">الجهة المستهدفة</label>
+                        <select id="broadcastTargetStage"></select>
+                    </div>
+                </div>
+
+                <div class="field-group" style="margin-top: 12px;">
+                    <label for="broadcastMessageInput">نص الإعلان المعمم</label>
+                    <textarea id="broadcastMessageInput" class="broadcast-textarea" rows="3" placeholder="اكتب نص الإعلان المعمم هنا ليظهر للطلبة بوسط الشاشة..."></textarea>
+                </div>
+
+                <button type="button" class="action-submit-btn broadcast-submit-btn" onclick="app.publishBroadcastAnnouncement()">
+                    <i data-lucide="send"></i>
+                    <span>نشر الإعلان المعمم</span>
+                </button>
+            </div>
+
+            <!-- إدارة بيانات الطلاب المثبّتة (إضافة • تعديل • حذف • تصدير PDF) -->
+            <div class="admin-panel-box">
+                <div class="panel-head" style="justify-content: space-between; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="users"></i>
+                        <h3>بيانات الطلاب المثبّتة</h3>
+                        <span class="badge-count" id="adminStudentsCount">0</span>
+                    </div>
+                    <button type="button" class="pdf-export-btn" onclick="app.exportStudentsPdf()">
+                        <i data-lucide="file-down"></i>
+                        <span>تصدير PDF</span>
+                    </button>
+                </div>
+
+                <input type="hidden" id="editStudentId">
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label for="admStudentName">اسم الطالب</label>
+                        <input type="text" id="admStudentName" placeholder="اسم الطالب الكامل">
+                    </div>
+                    <div class="field-group">
+                        <label for="admStudentStage">المرحلة الدراسية</label>
+                        <select id="admStudentStage"></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="admStudentSection">الشعبة الدراسية</label>
+                        <select id="admStudentSection"></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="admStudentShift">الفرع الدراسي</label>
+                        <select id="admStudentShift"></select>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="action-submit-btn" onclick="app.saveAdminStudent()">
+                        <i data-lucide="user-plus"></i>
+                        <span id="saveStudentBtnText">إضافة / حفظ بيانات الطالب</span>
+                    </button>
+                    <button type="button" class="cancel-edit-btn" id="cancelStudentEditBtn" style="display: none;" onclick="app.resetAdminStudentForm()">
+                        إلغاء التعديل
+                    </button>
+                </div>
+
+                <div id="adminStudentsList" class="admin-stack" style="margin-top: 14px;"></div>
+            </div>
+
+            <div class="admin-panel-box">
+                <div class="panel-head">
+                    <i data-lucide="layers"></i>
+                    <h3>إدارة المراحل، الشعب، والفرع (إضافة • تعديل • حذف)</h3>
+                </div>
+
+                <div class="meta-managers-grid">
+                    <div class="meta-box">
+                        <h4>المراحل الدراسية</h4>
+                        <div class="inline-add-row">
+                            <input type="text" id="newStageInput" placeholder="مثال: المرحلة الرابعة">
+                            <button class="mini-add-btn" onclick="app.addMetaItem('stages', 'newStageInput')">إضافة</button>
+                        </div>
+                        <div id="adminStagesTags" class="tags-wrap"></div>
+                    </div>
+
+                    <div class="meta-box">
+                        <h4>الشعب الدراسية</h4>
+                        <div class="inline-add-row">
+                            <input type="text" id="newSectionInput" placeholder="مثال: شعبة C">
+                            <button class="mini-add-btn" onclick="app.addMetaItem('sections', 'newSectionInput')">إضافة</button>
+                        </div>
+                        <div id="adminSectionsTags" class="tags-wrap"></div>
+                    </div>
+
+                    <div class="meta-box">
+                        <h4>الفرع (صباحي / مسائي)</h4>
+                        <div class="inline-add-row">
+                            <input type="text" id="newShiftInput" placeholder="مثال: صباحي أو مسائي">
+                            <button class="mini-add-btn" onclick="app.addMetaItem('shifts', 'newShiftInput')">إضافة</button>
+                        </div>
+                        <div id="adminShiftsTags" class="tags-wrap"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-panel-box">
+                <div class="panel-head">
+                    <i data-lucide="image-plus"></i>
+                    <h3>رفع صورة للجدول العام</h3>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>عنوان الصورة</label>
+                        <input type="text" id="imgCaptionInput" placeholder="مثال: جدول المرحلة الأولى - صباحي">
+                    </div>
+                    <div class="field-group">
+                        <label>ملف الصورة</label>
+                        <label for="imgFileInput" class="upload-box-label">
+                            <i data-lucide="upload-cloud"></i>
+                            <span id="imgFileLabelText">اختر صورة من الجهاز</span>
+                        </label>
+                        <input type="file" id="imgFileInput" accept="image/*" hidden onchange="app.onImageFileSelected(event)">
+                    </div>
+                </div>
+
+                <button class="action-submit-btn purple-grad" onclick="app.publishGeneralImage()">
+                    <i data-lucide="upload"></i>
+                    <span>نشر الصورة في الجدول العام</span>
+                </button>
+
+                <div id="adminGalleryThumbs" class="thumbs-grid"></div>
+            </div>
+
+            <div class="admin-panel-box">
+                <div class="panel-head">
+                    <i data-lucide="calendar-plus"></i>
+                    <h3 id="lectureFormTitle">إضافة محاضرة جديدة</h3>
+                </div>
+
+                <input type="hidden" id="editLectureId">
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>نوع المحاضرة</label>
+                        <select id="lecType">
+                            <option value="theory">نظري</option>
+                            <option value="lab">عملي</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label>اسم المادة</label>
+                        <input type="text" id="lecName" placeholder="مثال: أمن الشبكات">
+                    </div>
+
+                    <div class="field-group">
+                        <label>المرحلة</label>
+                        <select id="lecStage"></select>
+                    </div>
+
+                    <div class="field-group">
+                        <label>الشعبة</label>
+                        <select id="lecSection"></select>
+                    </div>
+
+                    <div class="field-group">
+                        <label>الفرع (صباحي / مسائي)</label>
+                        <select id="lecShift"></select>
+                    </div>
+
+                    <div class="field-group">
+                        <label>يوم الأسبوع</label>
+                        <select id="lecDay">
+                            <option value="السبت">السبت</option>
+                            <option value="الأحد">الأحد</option>
+                            <option value="الاثنين">الاثنين</option>
+                            <option value="الثلاثاء">الثلاثاء</option>
+                            <option value="الأربعاء">الأربعاء</option>
+                            <option value="الخميس">الخميس</option>
+                            <option value="الجمعة">الجمعة</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label>الوقت</label>
+                        <input type="text" id="lecTime" placeholder="مثال: 08:30 - 10:30 صباحاً">
+                    </div>
+
+                    <div class="field-group">
+                        <label>اسم الدكتور / التدريسي</label>
+                        <input type="text" id="lecDoctor" placeholder="مثال: د. حيدر كاظم">
+                    </div>
+
+                    <div class="field-group" style="grid-column: 1 / -1;">
+                        <label>مكان المحاضرة (القاعة / المختبر)</label>
+                        <input type="text" id="lecLocation" placeholder="مثال: بناية الأمن السيبراني - قاعة 3">
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="action-submit-btn" onclick="app.saveLecture()">
+                        <i data-lucide="save"></i>
+                        <span id="saveLectureBtnText">حفظ المحاضرة</span>
+                    </button>
+                    <button class="cancel-edit-btn" id="cancelLectureEditBtn" style="display: none;" onclick="app.resetLectureForm()">
+                        إلغاء التعديل
+                    </button>
+                </div>
+            </div>
+
+            <div class="list-heading-row">
+                <h3>المحاضرات المسجلة</h3>
+                <span class="badge-count" id="adminLecturesCount">0</span>
+            </div>
+            <div id="adminLecturesList" class="admin-stack"></div>
+        </section>
+
+    </main>
+
+    <!-- التذييل الرسمي في الأسفل -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p class="footer-dept">هذا الموقع مخصص لقسم هندسة تقنيات الأمن السيبراني - جامعة أوروك</p>
+            <p class="footer-dev">تم التطوير بواسطة م. ابراهيم جعفر</p>
+        </div>
+    </footer>
+
+    <!-- نافذة الدعم التقني لطلب تعديل بيانات الطالب -->
+    <div id="techSupportSheet" class="sheet-overlay" onclick="app.closeSheetBackdrop(event, 'techSupportSheet')">
+        <div class="sheet-card">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="headset" style="color: var(--sky); width: 20px; height: 20px;"></i>
+                    <h3 class="picker-sheet-title">الدعم التقني — طلب تعديل بيانات</h3>
+                </div>
+                <button class="sheet-close" onclick="app.closeSheet('techSupportSheet')"><i data-lucide="x"></i></button>
+            </div>
+            <p class="support-note">البيانات مثبّتة ولا يمكن تعديلها مباشرة. أرسل طلب التعديل إلى <strong>ibrahim_j_ghazi.23@uruk.edu.iq</strong> ليقوم المسؤول بتعديلها.</p>
+            <div class="field-group" style="margin-bottom: 10px;">
+                <label for="supportRequestedChanges">المطلوب تعديله (الاسم، المرحلة، الشعبة، أو الفرع)</label>
+                <textarea id="supportRequestedChanges" class="broadcast-textarea" rows="3" placeholder="اكتب البيانات الصحيحة المطلوب تعديلها..."></textarea>
+            </div>
+            <button type="button" class="action-submit-btn" onclick="app.sendTechSupportEmail()">
+                <i data-lucide="mail"></i>
+                <span>إرسال طلب التعديل عبر البريد</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة الإعلان المعمم بوسط الشاشة مع عدّاد 5 ثوانٍ وتأثيرات بصرية -->
+    <div id="broadcastModal" class="broadcast-overlay" role="dialog" aria-modal="true" aria-labelledby="broadcastModalTitle">
+        <div class="broadcast-glow-ring"></div>
+        <div class="broadcast-square-card">
+            <div class="broadcast-top-row">
+                <span class="broadcast-pill">
+                    <i data-lucide="megaphone"></i>
+                    <span>إعلان معمم</span>
+                </span>
+                <span id="broadcastModalTime" class="broadcast-time"></span>
+            </div>
+
+            <div class="broadcast-pulse-icon">
+                <i data-lucide="bell-ring"></i>
+            </div>
+
+            <h3 id="broadcastModalTitle" class="broadcast-title">إعلان هام</h3>
+            <p id="broadcastModalScope" class="broadcast-scope"></p>
+            <div id="broadcastModalMessage" class="broadcast-body"></div>
+
+            <div class="broadcast-timer-box">
+                <div class="broadcast-timer-meta">
+                    <span>إتاحة زر الإخفاء بعد</span>
+                    <strong id="broadcastCountdownText">5 ثوانٍ</strong>
+                </div>
+                <div class="broadcast-progress-track">
+                    <div id="broadcastProgressBar" class="broadcast-progress-fill"></div>
+                </div>
+            </div>
+
+            <button type="button" id="broadcastDismissBtn" class="broadcast-dismiss-btn" disabled onclick="app.dismissBroadcastModal()">
+                <i data-lucide="clock"></i>
+                <span id="broadcastDismissBtnText">انتظر 5 ثوانٍ...</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة الإشعارات والتعديلات والإضافات -->
+    <div id="notificationsSheet" class="sheet-overlay" onclick="app.closeSheetBackdrop(event, 'notificationsSheet')">
+        <div class="sheet-card">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="bell-ring" style="color: var(--sky); width: 20px; height: 20px;"></i>
+                    <h3 class="picker-sheet-title">الإشعارات والتعديلات</h3>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <button type="button" class="mark-read-btn" onclick="app.markAllNotificationsRead()">تحديد الكل كمقروء</button>
+                    <button class="sheet-close" onclick="app.closeSheet('notificationsSheet')"><i data-lucide="x"></i></button>
+                </div>
+            </div>
+            <div id="notificationsList" class="notif-list"></div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل خيارات المرحلة / الشعبة / الفرع -->
+    <div id="editMetaSheet" class="sheet-overlay" onclick="app.closeSheetBackdrop(event, 'editMetaSheet')">
+        <div class="sheet-card center-sheet">
+            <div class="sheet-handle"></div>
+            <div class="lock-badge"><i data-lucide="pencil"></i></div>
+            <h3 id="editMetaSheetTitle">تعديل الخيار</h3>
+            <p>اكتب الاسم الجديد وسيتم تحديثه تلقائياً في المحاضرات والاختيارات</p>
+            <input type="text" id="editMetaValueInput" class="pin-box" style="letter-spacing:0; font-size:1rem;" placeholder="الاسم الجديد" onkeypress="if(event.key==='Enter') app.saveMetaEdit()">
+            <button class="action-submit-btn" onclick="app.saveMetaEdit()">
+                <i data-lucide="check"></i>
+                <span>حفظ التعديل</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة اختيار عصرية للهاتف (المرحلة / الشعبة / الفرع) -->
+    <div id="pickerSheet" class="sheet-overlay" onclick="app.closeSheetBackdrop(event, 'pickerSheet')">
+        <div class="sheet-card picker-sheet-card">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+                <h3 id="pickerSheetTitle" class="picker-sheet-title">اختر</h3>
+                <button class="sheet-close" onclick="app.closeSheet('pickerSheet')"><i data-lucide="x"></i></button>
+            </div>
+            <div id="pickerOptionsList" class="picker-options-list"></div>
+        </div>
+    </div>
+
+    <!-- عارض الصور الكامل -->
+    <div id="lightboxModal" class="lightbox-overlay" onclick="app.closeLightboxBackdrop(event)">
+        <div class="lightbox-bar">
+            <span id="lightboxTitle">صورة الجدول</span>
+            <div style="display:flex; gap:8px;">
+                <a id="lightboxDownload" download="schedule.jpg" class="lb-icon-btn"><i data-lucide="download"></i></a>
+                <button class="lb-icon-btn" onclick="app.closeLightbox()"><i data-lucide="x"></i></button>
+            </div>
+        </div>
+        <div class="lightbox-stage">
+            <img id="lightboxImage" src="" alt="صورة الجدول">
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل المادة -->
+    <div id="lectureModal" class="sheet-overlay" onclick="app.closeSheetBackdrop(event, 'lectureModal')">
+        <div class="sheet-card">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+                <span id="modalLecTypeBadge" class="chip-type chip-theory">نظري</span>
+                <button class="sheet-close" onclick="app.closeSheet('lectureModal')"><i data-lucide="x"></i></button>
+            </div>
+            <h3 id="modalLecName" class="sheet-title">اسم المادة</h3>
+            <p id="modalLecContext" class="sheet-sub"></p>
+
+            <div class="info-rows">
+                <div class="info-tile">
+                    <div class="tile-ic"><i data-lucide="calendar"></i></div>
+                    <div><small>اليوم</small><strong id="modalLecDay">الأحد</strong></div>
+                </div>
+                <div class="info-tile">
+                    <div class="tile-ic"><i data-lucide="clock"></i></div>
+                    <div><small>الوقت</small><strong id="modalLecTime">08:30 - 10:30</strong></div>
+                </div>
+                <div class="info-tile">
+                    <div class="tile-ic"><i data-lucide="user"></i></div>
+                    <div><small>أستاذ المادة</small><strong id="modalLecDoctor">د. فلان</strong></div>
+                </div>
+                <div class="info-tile">
+                    <div class="tile-ic"><i data-lucide="map-pin"></i></div>
+                    <div><small>مكان المحاضرة</small><strong id="modalLecLocation">قاعة 1</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل دخول الإدارة عبر Firebase Authentication -->
+    <div id="authSheet" class="sheet-overlay" onclick="app.closeSheetBackdrop(event, 'authSheet')">
+        <div class="sheet-card center-sheet">
+            <div class="sheet-handle"></div>
+            <div class="lock-badge"><i data-lucide="shield-check"></i></div>
+            <h3>دخول الإدارة</h3>
+            <p>سجّل الدخول بحساب الإدارة</p>
+            <div class="field-group" style="text-align:right; margin-bottom:10px;">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="adminEmailInput" class="pin-box" style="letter-spacing:0; font-size:0.95rem; text-align:right;" placeholder="admin@example.com" onkeypress="if(event.key==='Enter') app.verifyAdminLogin()">
+            </div>
+            <div class="field-group" style="text-align:right;">
+                <label>كلمة المرور</label>
+                <input type="password" id="adminPasswordInput" class="pin-box" style="letter-spacing:2px; font-size:1rem; text-align:right;" placeholder="••••••••" onkeypress="if(event.key==='Enter') app.verifyAdminLogin()">
+            </div>
+            <button class="action-submit-btn" onclick="app.verifyAdminLogin()">
+                <i data-lucide="log-in"></i>
+                <span>تسجيل الدخول</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- تنبيه عائم -->
+    <div id="toastBar" class="toast-msg">
+        <i data-lucide="check-circle" id="toastIcon"></i>
+        <span id="toastText">تم التنفيذ</span>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
